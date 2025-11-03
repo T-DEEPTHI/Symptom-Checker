@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Health Care Center</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.1/dist/css/bootstrap.min.css" rel="stylesheet">
+
+  <style>
+        body {
+            background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+            color: #fff;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        .navbar {
+            background: linear-gradient(90deg, #0f2027, #203a43, #2c5364);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+        }
+
+        .navbar-brand {
+            color: #00ffae !important;
+            font-weight: bold;
+        }
+
+        .nav-link:hover { color: #00ffaa !important; }
+
+        .logo { width: 50px; height: 50px; margin-left: 2px; }
+        .myimg { width: 50px; height: 50px; border: 2px solid #00ffaa; border-radius: 50%; }
+
+        h1 {
+            text-shadow: 2px 2px 8px rgba(0,0,0,0.6);
+            font-weight: 600;
+        }
+
+        .container {
+            box-shadow: 0px 0px 25px rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(8px);
+            border-radius: 15px;
+        }
+
+        input.form-control {
+            background-color: rgba(255,255,255,0.1);
+            color: white;
+            border: 1px solid #00ffaa;
+        }
+
+        #startSpeechRecognition {
+            background: linear-gradient(90deg, #00ffaa, #00b4ff);
+            border: none;
+            color: black;
+        }
+
+        .btn-danger {
+            background: linear-gradient(45deg, #ff416c, #ff4b2b);
+            border: none;
+        }
+
+        .toggle-button:hover {
+            transform: scale(1.1);
+            opacity: 0.9;
+        }
+
+        .modal-header {
+            background: linear-gradient(90deg, #203a43, #2c5364);
+            color: #00ffaa;
+        }
+
+        .modal-body { background: #101820; color: white; }
+  </style>
+</head>
+
+<body>
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+        <div class="container-fluid">
+            <div class="logo">
+                <img class="myimg" src="{{ url_for('static', filename='img.png') }}" alt="">
+            </div>
+
+            <a class="navbar-brand" href="#">Health Center</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <div class="collapse navbar-collapse" id="navbarSupportedContent">
+                <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                    <li class="nav-item"><a class="nav-link active" href="#">Home</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/about">About</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/contact">Contact</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/developer">Developer</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/blog">Blog</a></li>
+                </ul>
+                <form class="d-flex" role="search">
+                    <input class="form-control me-2" type="search" placeholder="Search">
+                    <button class="btn btn-outline-success" type="submit">Search</button>
+                </form>
+            </div>
+        </div>
+    </nav>
+
+<h1 class="mt-4 my-4 text-center">Health Care Center</h1>
+<div class="container my-4 mt-4 p-4 bg-dark">
+    <form action="/predict" method="post">
+        <div class="form-group">
+            <label for="symptoms">Select Symptoms:</label>
+            <input type="text" class="form-control" id="symptoms" name="symptoms" placeholder="type symptoms such as itching, sleeping, aching etc">
+        </div>
+        <br>
+        <button type="button" id="startSpeechRecognition" class="btn btn-primary">Start Speech Recognition</button>
+        <br>
+        <div id="transcription" class="mt-3"></div>
+        {% if message %}
+            <p class="text-warning mt-3">{{ message }}</p>
+        {% endif %}
+        <br>
+        <button type="submit" class="btn btn-danger btn-lg w-100">Predict</button>
+    </form>
+</div>
+
+{% if predicted_disease %}
+<h1 class="text-center my-4">Our AI System Results</h1>
+<div class="container text-center">
+    <div class="result-container">
+        <button class="toggle-button" data-bs-toggle="modal" data-bs-target="#diseaseModal" style="background:#F39334;">Disease</button>
+        <button class="toggle-button" data-bs-toggle="modal" data-bs-target="#descriptionModal" style="background:#268AF3;">Description</button>
+        <button class="toggle-button" data-bs-toggle="modal" data-bs-target="#precautionModal" style="background:#F371F9;">Precaution</button>
+        <button class="toggle-button" data-bs-toggle="modal" data-bs-target="#medicationsModal" style="background:#F8576F;">Medications</button>
+        <button class="toggle-button" data-bs-toggle="modal" data-bs-target="#workoutsModal" style="background:#99F741;">Workouts</button>
+        <button class="toggle-button" data-bs-toggle="modal" data-bs-target="#dietsModal" style="background:#E5E23D;">Diets</button>
+    </div>
+</div>
+{% endif %}
+
+<!-- Disease Modal -->
+<div class="modal fade" id="diseaseModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header"><h5>Predicted Disease</h5></div>
+            <div class="modal-body"><p>{{ predicted_disease }}</p></div>
+        </div>
+    </div>
+</div>
+
+<!-- Description Modal -->
+<div class="modal fade" id="descriptionModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header"><h5>Description</h5></div>
+            <div class="modal-body"><p>{{ dis_des }}</p></div>
+        </div>
+    </div>
+</div>
+
+<!-- Precaution Modal -->
+<div class="modal fade" id="precautionModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header"><h5>Precaution</h5></div>
+            <div class="modal-body">
+                <ul>{% for i in my_precautions %}<li>{{ i }}</li>{% endfor %}</ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Medications Modal -->
+<div class="modal fade" id="medicationsModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header"><h5>Medications</h5></div>
+            <div class="modal-body">
+                <ul>{% for i in medications %}<li>{{ i }}</li>{% endfor %}</ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Workouts Modal -->
+<div class="modal fade" id="workoutsModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header"><h5>Workouts</h5></div>
+            <div class="modal-body">
+                <ul>{% for i in workout %}<li>{{ i }}</li>{% endfor %}</ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Diet Modal -->
+<div class="modal fade" id="dietsModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header"><h5>Diets</h5></div>
+            <div class="modal-body">
+                <ul>{% for i in my_diet %}<li>{{ i }}</li>{% endfor %}</ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+const startSpeechRecognitionButton = document.getElementById('startSpeechRecognition');
+const transcriptionDiv = document.getElementById('transcription');
+
+startSpeechRecognitionButton.addEventListener('click', startSpeechRecognition);
+
+function startSpeechRecognition() {
+    const recognition = new webkitSpeechRecognition();
+    recognition.lang = 'en-US';
+    recognition.onresult = function(event) {
+        const result = event.results[0][0].transcript;
+        transcriptionDiv.textContent = result;
+        document.getElementById('symptoms').value = result; // ✅ link speech to input
+    };
+    recognition.start();
+}
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.1/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
